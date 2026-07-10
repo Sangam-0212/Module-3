@@ -1,0 +1,19 @@
+Crude_Flow_BPH
+API_Gravity
+Sulfur_Feed_pct
+Feed_Temperature_C
+Furnace_Temperature_C
+Column_Pressure_bar
+Reflux_Ratio
+Catalyst_Activity_pct
+Pump_Vibration_mms
+HeatExchanger_Eff_pct
+Fuel_Gas_Consumption
+Electricity_kWh
+Maintenance_Days
+Operator_Experience_yrs
+Crude_Type_Light Sweet
+Crude_Type_Medium
+fuel_per_electricity
+temp_differential
+maintenance_per_exp

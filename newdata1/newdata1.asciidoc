@@ -1,0 +1,657 @@
++*In[62]:*+
+[source, ipython3]
+----
+import pandas as pd
+import numpy as np
+
+import matplotlib.pyplot as plt
+import seaborn as sns
+----
+
+
++*In[63]:*+
+[source, ipython3]
+----
+df = pd.read_csv(r"/Users/sangam02/Documents/College/newdatacsv.csv")   
+----
+
+
++*In[64]:*+
+[source, ipython3]
+----
+df.columns
+----
+
+
++*Out[64]:*+
+----Index(['Crude_Flow_BPH', 'API_Gravity', 'Sulfur_Feed_pct',
+       'Feed_Temperature_C', 'Furnace_Temperature_C', 'Column_Pressure_bar',
+       'Reflux_Ratio', 'Catalyst_Activity_pct', 'Pump_Vibration_mms',
+       'HeatExchanger_Eff_pct', 'Fuel_Gas_Consumption', 'Electricity_kWh',
+       'Maintenance_Days', 'Operator_Experience_yrs', 'Diesel_Sulfur_ppm',
+       'Energy_Consumption_MWh', 'Unit_Throughput_BPH',
+       'Equipment_Efficiency_pct', 'Recommended_Furnace_Temp_C',
+       'Crude_Type_Light Sweet', 'Crude_Type_Medium', 'fuel_per_electricity',
+       'temp_differential', 'maintenance_per_exp'],
+      dtype='object')----
+
+
++*In[65]:*+
+[source, ipython3]
+----
+df.shape
+----
+
+
++*Out[65]:*+
+----(20000, 24)----
+
+
++*In[66]:*+
+[source, ipython3]
+----
+df.drop(
+    [
+        'Diesel_Sulfur_ppm',
+        'Unit_Throughput_BPH',
+        'Equipment_Efficiency_pct',
+        'Recommended_Furnace_Temp_C'
+    ],
+    axis=1,
+    inplace=True
+)
+----
+
+
++*In[67]:*+
+[source, ipython3]
+----
+df.columns
+----
+
+
++*Out[67]:*+
+----Index(['Crude_Flow_BPH', 'API_Gravity', 'Sulfur_Feed_pct',
+       'Feed_Temperature_C', 'Furnace_Temperature_C', 'Column_Pressure_bar',
+       'Reflux_Ratio', 'Catalyst_Activity_pct', 'Pump_Vibration_mms',
+       'HeatExchanger_Eff_pct', 'Fuel_Gas_Consumption', 'Electricity_kWh',
+       'Maintenance_Days', 'Operator_Experience_yrs', 'Energy_Consumption_MWh',
+       'Crude_Type_Light Sweet', 'Crude_Type_Medium', 'fuel_per_electricity',
+       'temp_differential', 'maintenance_per_exp'],
+      dtype='object')----
+
+
++*In[68]:*+
+[source, ipython3]
+----
+df.isnull().sum()
+----
+
+
++*Out[68]:*+
+----Crude_Flow_BPH             0
+API_Gravity                0
+Sulfur_Feed_pct            0
+Feed_Temperature_C         0
+Furnace_Temperature_C      0
+Column_Pressure_bar        0
+Reflux_Ratio               0
+Catalyst_Activity_pct      0
+Pump_Vibration_mms         0
+HeatExchanger_Eff_pct      0
+Fuel_Gas_Consumption       0
+Electricity_kWh            0
+Maintenance_Days           0
+Operator_Experience_yrs    0
+Energy_Consumption_MWh     0
+Crude_Type_Light Sweet     0
+Crude_Type_Medium          0
+fuel_per_electricity       0
+temp_differential          0
+maintenance_per_exp        0
+dtype: int64----
+
+
++*In[69]:*+
+[source, ipython3]
+----
+df.dtypes
+----
+
+
++*Out[69]:*+
+----Crude_Flow_BPH             float64
+API_Gravity                float64
+Sulfur_Feed_pct            float64
+Feed_Temperature_C         float64
+Furnace_Temperature_C      float64
+Column_Pressure_bar        float64
+Reflux_Ratio               float64
+Catalyst_Activity_pct      float64
+Pump_Vibration_mms         float64
+HeatExchanger_Eff_pct      float64
+Fuel_Gas_Consumption       float64
+Electricity_kWh            float64
+Maintenance_Days             int64
+Operator_Experience_yrs      int64
+Energy_Consumption_MWh     float64
+Crude_Type_Light Sweet        bool
+Crude_Type_Medium             bool
+fuel_per_electricity       float64
+temp_differential          float64
+maintenance_per_exp        float64
+dtype: object----
+
+
++*In[70]:*+
+[source, ipython3]
+----
+# Convert boolean columns to integer (0/1)
+
+df['Crude_Type_Light Sweet'] = df['Crude_Type_Light Sweet'].astype(int)
+df['Crude_Type_Medium'] = df['Crude_Type_Medium'].astype(int)
+----
+
+
++*In[71]:*+
+[source, ipython3]
+----
+# Features and Target
+
+X = df.drop('Energy_Consumption_MWh', axis=1)
+y = df['Energy_Consumption_MWh']
+
+print("Features Shape:", X.shape)
+print("Target Shape:", y.shape)
+----
+
+
++*Out[71]:*+
+----
+Features Shape: (20000, 19)
+Target Shape: (20000,)
+----
+
+
++*In[72]:*+
+[source, ipython3]
+----
+from sklearn.model_selection import train_test_split
+
+X_train, X_test, y_train, y_test = train_test_split(
+    X,
+    y,
+    test_size=0.20,
+    random_state=42
+)
+
+print(X_train.shape)
+print(X_test.shape)
+----
+
+
++*Out[72]:*+
+----
+(16000, 19)
+(4000, 19)
+----
+
+
++*In[73]:*+
+[source, ipython3]
+----
+from sklearn.model_selection import train_test_split
+
+X = df.drop('Energy_Consumption_MWh', axis=1)
+y = df['Energy_Consumption_MWh']
+
+X_train, X_test, y_train, y_test = train_test_split(
+    X,
+    y,
+    test_size=0.20,
+    random_state=42
+)
+
+print("Training Features:", X_train.shape)
+print("Testing Features :", X_test.shape)
+print("Training Target  :", y_train.shape)
+print("Testing Target   :", y_test.shape)
+----
+
+
++*Out[73]:*+
+----
+Training Features: (16000, 19)
+Testing Features : (4000, 19)
+Training Target  : (16000,)
+Testing Target   : (4000,)
+----
+
+
++*In[74]:*+
+[source, ipython3]
+----
+from sklearn.linear_model import LinearRegression
+from sklearn.metrics import mean_absolute_error, mean_squared_error, r2_score
+import numpy as np
+
+lr = LinearRegression()
+
+lr.fit(X_train, y_train)
+
+y_pred_lr = lr.predict(X_test)
+
+mae_lr = mean_absolute_error(y_test, y_pred_lr)
+rmse_lr = np.sqrt(mean_squared_error(y_test, y_pred_lr))
+r2_lr = r2_score(y_test, y_pred_lr)
+
+print("========== Linear Regression ==========")
+print("MAE :", mae_lr)
+print("RMSE:", rmse_lr)
+print("R² Score:", r2_lr)
+----
+
+
++*Out[74]:*+
+----
+========== Linear Regression ==========
+MAE : 0.24025044418282693
+RMSE: 0.300407806209146
+R² Score: 0.8103442014711452
+----
+
+
++*In[75]:*+
+[source, ipython3]
+----
+from sklearn.ensemble import RandomForestRegressor
+
+rf = RandomForestRegressor(
+    n_estimators=200,
+    random_state=42,
+    n_jobs=-1
+)
+
+rf.fit(X_train, y_train)
+
+y_pred_rf = rf.predict(X_test)
+
+mae_rf = mean_absolute_error(y_test, y_pred_rf)
+rmse_rf = np.sqrt(mean_squared_error(y_test, y_pred_rf))
+r2_rf = r2_score(y_test, y_pred_rf)
+
+print("========== Random Forest ==========")
+print("MAE :", mae_rf)
+print("RMSE:", rmse_rf)
+print("R² Score:", r2_rf)
+----
+
+
++*Out[75]:*+
+----
+========== Random Forest ==========
+MAE : 0.244649
+RMSE: 0.3069785813599216
+R² Score: 0.8019568400369357
+----
+
+
++*In[76]:*+
+[source, ipython3]
+----
+from sklearn.ensemble import GradientBoostingRegressor
+
+gb = GradientBoostingRegressor(
+    n_estimators=200,
+    learning_rate=0.05,
+    max_depth=4,
+    random_state=42
+)
+
+gb.fit(X_train, y_train)
+
+y_pred_gb = gb.predict(X_test)
+
+mae_gb = mean_absolute_error(y_test, y_pred_gb)
+rmse_gb = np.sqrt(mean_squared_error(y_test, y_pred_gb))
+r2_gb = r2_score(y_test, y_pred_gb)
+
+print("========== Gradient Boosting ==========")
+print("MAE :", mae_gb)
+print("RMSE:", rmse_gb)
+print("R² Score:", r2_gb)
+----
+
+
++*Out[76]:*+
+----
+========== Gradient Boosting ==========
+MAE : 0.24141473483254114
+RMSE: 0.30248282807299226
+R² Score: 0.8077151147469953
+----
+
+
++*In[77]:*+
+[source, ipython3]
+----
+results = pd.DataFrame({
+    'Model': [
+        'Linear Regression',
+        'Random Forest',
+        'Gradient Boosting'
+    ],
+    'MAE': [
+        mae_lr,
+        mae_rf,
+        mae_gb
+    ],
+    'RMSE': [
+        rmse_lr,
+        rmse_rf,
+        rmse_gb
+    ],
+    'R2 Score': [
+        r2_lr,
+        r2_rf,
+        r2_gb
+    ]
+})
+
+results.sort_values(by='R2 Score', ascending=False)
+----
+
+
++*Out[77]:*+
+----
+[cols=",,,,",options="header",]
+|===
+| |Model |MAE |RMSE |R2 Score
+|0 |Linear Regression |0.240250 |0.300408 |0.810344
+|2 |Gradient Boosting |0.241415 |0.302483 |0.807715
+|1 |Random Forest |0.244649 |0.306979 |0.801957
+|===
+----
+
+
+
+
++*In[81]:*+
+[source, ipython3]
+----
+from sklearn.model_selection import RandomizedSearchCV
+from sklearn.ensemble import GradientBoostingRegressor
+
+param_dist = {
+    'n_estimators': [100, 150, 200, 250],
+    'learning_rate': [0.01, 0.03, 0.05, 0.1],
+    'max_depth': [2, 3, 4],
+    'min_samples_split': [2, 5, 10],
+    'subsample': [0.8, 0.9, 1.0]
+}
+
+random_search = RandomizedSearchCV(
+    GradientBoostingRegressor(random_state=42),
+    param_distributions=param_dist,
+    n_iter=20,      # Only 20 combinations
+    cv=3,           # 3-fold CV
+    scoring='r2',
+    random_state=42,
+    n_jobs=-1,
+    verbose=1
+)
+
+random_search.fit(X_train, y_train)
+
+print(random_search.best_params_)
+print(random_search.best_score_)
+----
+
+
++*Out[81]:*+
+----
+Fitting 3 folds for each of 20 candidates, totalling 60 fits
+{'subsample': 0.9, 'n_estimators': 150, 'min_samples_split': 2, 'max_depth': 3, 'learning_rate': 0.03}
+0.8067707663577081
+----
+
+
+
+
++*In[83]:*+
+[source, ipython3]
+----
+best_gb = random_search.best_estimator_
+
+y_pred_final = best_gb.predict(X_test)
+
+mae = mean_absolute_error(y_test, y_pred_final)
+rmse = np.sqrt(mean_squared_error(y_test, y_pred_final))
+r2 = r2_score(y_test, y_pred_final)
+
+print("========== Final Gradient Boosting ==========")
+print("MAE :", round(mae,4))
+print("RMSE:", round(rmse,4))
+print("R² :", round(r2,4))
+----
+
+
++*Out[83]:*+
+----
+========== Final Gradient Boosting ==========
+MAE : 0.2411
+RMSE: 0.3018
+R² : 0.8086
+----
+
+
+
+
++*In[85]:*+
+[source, ipython3]
+----
+plt.figure(figsize=(8,6))
+
+plt.scatter(y_test, y_pred_final, alpha=0.6)
+
+plt.plot(
+    [y_test.min(), y_test.max()],
+    [y_test.min(), y_test.max()],
+    color='red',
+    linewidth=2
+)
+
+plt.xlabel("Actual Energy Consumption")
+plt.ylabel("Predicted Energy Consumption")
+plt.title("Actual vs Predicted")
+plt.grid(True)
+
+plt.show()
+----
+
+
++*Out[85]:*+
+----
+![png](output_21_0.png)
+----
+
+
+
+
++*In[91]:*+
+[source, ipython3]
+----
+residuals = y_test - y_pred_final
+
+plt.figure(figsize=(8,6))
+
+plt.scatter(y_pred_final, residuals, alpha=0.7)
+
+plt.axhline(
+    y=0,
+    color='red',
+    linestyle='--'
+)
+
+plt.xlabel("Predicted Values")
+plt.ylabel("Residuals")
+plt.title("Residual Plot")
+
+plt.show()
+----
+
+
++*Out[91]:*+
+----
+![png](output_23_0.png)
+----
+
+
+
+
++*In[96]:*+
+[source, ipython3]
+----
+importance = pd.DataFrame({
+    'Feature': X.columns,
+    'Importance': best_gb.feature_importances_
+})
+
+importance = importance.sort_values(
+    by='Importance',
+    ascending=False
+)
+
+importance.head(10)
+----
+
+
++*Out[96]:*+
+----
+[cols=",,",options="header",]
+|===
+| |Feature |Importance
+|10 |Fuel++_++Gas++_++Consumption |0.831065
+|0 |Crude++_++Flow++_++BPH |0.096398
+|11 |Electricity++_++kWh |0.068631
+|4 |Furnace++_++Temperature++_++C |0.001361
+|3 |Feed++_++Temperature++_++C |0.000374
+|16 |fuel++_++per++_++electricity |0.000355
+|2 |Sulfur++_++Feed++_++pct |0.000301
+|17 |temp++_++differential |0.000283
+|8 |Pump++_++Vibration++_++mms |0.000272
+|5 |Column++_++Pressure++_++bar |0.000186
+|===
+----
+
+
+
+
++*In[117]:*+
+[source, ipython3]
+----
+import joblib
+
+joblib.dump(best_gb, "energy_model.pkl")
+
+print("Model Saved Successfully")
+----
+
+
++*Out[117]:*+
+----
+Model Saved Successfully
+----
+
+
+
+
++*In[119]:*+
+[source, ipython3]
+----
+loaded_model = joblib.load("energy_model.pkl")
+
+sample = X_test.iloc[[0]]
+
+prediction = loaded_model.predict(sample)
+
+print("Predicted Energy Consumption (MWh):")
+print(prediction)
+----
+
+
++*Out[119]:*+
+----
+Predicted Energy Consumption (MWh):
+[6.49297372]
+----
+
+
+
+
++*In[126]:*+
+[source, ipython3]
+----
+X.columns.to_list()
+----
+
+
++*Out[126]:*+
+----['Crude_Flow_BPH',
+ 'API_Gravity',
+ 'Sulfur_Feed_pct',
+ 'Feed_Temperature_C',
+ 'Furnace_Temperature_C',
+ 'Column_Pressure_bar',
+ 'Reflux_Ratio',
+ 'Catalyst_Activity_pct',
+ 'Pump_Vibration_mms',
+ 'HeatExchanger_Eff_pct',
+ 'Fuel_Gas_Consumption',
+ 'Electricity_kWh',
+ 'Maintenance_Days',
+ 'Operator_Experience_yrs',
+ 'Crude_Type_Light Sweet',
+ 'Crude_Type_Medium',
+ 'fuel_per_electricity',
+ 'temp_differential',
+ 'maintenance_per_exp']----
+
+
+
+
++*In[130]:*+
+[source, ipython3]
+----
+import os
+
+print(os.getcwd())
+----
+
+
++*Out[130]:*+
+----
+/Users/sangam02
+----
+
+
++*In[132]:*+
+[source, ipython3]
+----
+import os
+
+print(os.listdir())
+----
+
+
++*Out[132]:*+
+----
+['expenditure_model.pkl', 'file.txt', '.zshrc.save', '.Rhistory', '.config', 'Music', 'ML24july.ipynb', 'Module-3.ipynb', '.condarc', 'PP_1.ipynb', 'SyntheticData.ipynb', 'Module3new.ipynb', '.DS_Store', '.vscode-shared', '.CFUserTextEncoding', '.xonshrc', 'NumpyBasic.ipynb', 'Untitled.ipynb', 'energy_model.pkl', 'Project.ipynb', '.zshrc', 'EDA+ML.ipynb', '.streamlit', '.local', 'Pictures', 'PP_2.ipynb', 'List comprehensions.ipynb', 'ML28july.ipynb', '.zprofile', ',bashrc', 'linear_model.pkl', '.zsh_history', 'Untitled2.ipynb', '.ipython', 'Desktop', 'Library', '.matplotlib', 'caregiver_classifier.pkl', '.lanternsecrets', 'input.txt', 'Public', 'ProjectPractice4.ipynb', 'NumpyQuestions.ipynb', '.tcshrc', 'Numpy.ipynb', '.RData', '.virtual_documents', 'ProjectEDA.ipynb', '.anaconda', 'Panda.ipynb', '.ssh', 'Movies', 'Applications', 'WebScraping.ipynb', '.Trash', 'ProjectPractice5.ipynb', '.ipynb_checkpoints', '.jupyter', '.npm', 'Documents', 'PyFunctions.ipynb', 'scraped_data.csv', '.mysql_history', '.vscode', '.bash_profile', 'Titanic21july.ipynb', 'Pandas.ipynb', 'Downloads', '.continuum', 'PyBasics.ipynb', 'expenditure_regressor.pkl', '.gitconfig', 'ProjectPractice3.ipynb', 'CaseStudy22july.ipynb', '.zsh_sessions', 'newdata1.ipynb', '.conda', 'hadoopdata', 'ProjectPractice1.ipynb']
+----
+
+
++*In[ ]:*+
+[source, ipython3]
+----
+
+----
